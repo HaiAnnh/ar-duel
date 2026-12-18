@@ -13,12 +13,13 @@ button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,40,60,0) 35%,rgba(255,30,50,.75) 100%);transition:opacity .35s}
-#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,40,60,0) 35%,rgba(255,30,50,.75) 100%);transition:opacity .35s;z-index:3}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:1}
 #hud.on{display:block}
+#ctrls{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
+#ctrls.on{display:block}
 
-/* top bar */
 .top{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .box{background:var(--panel);border:1px solid rgba(46,230,255,.25);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px)}
 .hp{width:min(34vw,230px)}
@@ -26,6 +27,7 @@ button,input{font:inherit;color:inherit}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22e08a,var(--acc));transition:width .2s}
 .ehp .bar i{background:linear-gradient(90deg,#ff7a45,var(--red))}
+.mid{display:flex;flex-direction:column;align-items:center;gap:6px}
 .score{text-align:center;font-weight:800;font-size:22px;letter-spacing:.02em}
 .score span{font-size:12px;font-weight:500;opacity:.75;display:block}
 .right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -33,13 +35,13 @@ button,input{font:inherit;color:inherit}
 .ammo small{font-size:14px;opacity:.6}
 .ehp{width:min(26vw,170px)}
 
-/* crosshair */
-#cross{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%)}
+#cross{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);transition:width .08s,height .08s}
+#cross.bloom{width:60px;height:60px}
 #cross b{position:absolute;background:#fff;box-shadow:0 0 4px #000}
-#cross b:nth-child(1){left:22px;top:0;width:2px;height:14px}
-#cross b:nth-child(2){left:22px;bottom:0;width:2px;height:14px}
-#cross b:nth-child(3){top:22px;left:0;height:2px;width:14px}
-#cross b:nth-child(4){top:22px;right:0;height:2px;width:14px}
+#cross b:nth-child(1){left:calc(50% - 1px);top:0;width:2px;height:14px}
+#cross b:nth-child(2){left:calc(50% - 1px);bottom:0;width:2px;height:14px}
+#cross b:nth-child(3){top:calc(50% - 1px);left:0;height:2px;width:14px}
+#cross b:nth-child(4){top:calc(50% - 1px);right:0;height:2px;width:14px}
 #cross.lock b{background:var(--red)}
 #hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
 #hitm b{position:absolute;background:#fff}
@@ -49,21 +51,19 @@ button,input{font:inherit;color:inherit}
 #hitm.show{animation:hm .25s ease-out}
 @keyframes hm{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.4)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
 
-/* gun */
-#gun{position:absolute;right:16%;bottom:-6%;width:min(52vw,420px);transform-origin:80% 90%;transform:rotate(-14deg);transition:transform .07s ease-out;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
-#gun.kick{transform:rotate(-11deg) translate(10px,16px)}
-#gun.reload{transform:rotate(18deg) translate(30px,70px);transition:transform .35s}
+/* first-person AKM */
+#gun{position:absolute;right:-14vw;bottom:-17vh;width:min(96vw,980px);transform-origin:90% 80%;transform:perspective(1100px) rotateY(-38deg) rotateZ(11deg);transition:transform .05s ease-out;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+#gun.kick{transform:perspective(1100px) rotateY(-38deg) rotateZ(13.5deg) translate(26px,10px)}
+#gun.reload{transform:perspective(1100px) rotateY(-30deg) rotateZ(-6deg) translate(60px,170px);transition:transform .35s ease-in-out}
 #flash{opacity:0}
 #gun.kick #flash{opacity:1}
 
-/* buttons */
 .ctl{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,20,30,.35);display:grid;place-items:center;font-weight:800;letter-spacing:.04em;touch-action:none}
 #fire{right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:96px;height:96px;font-size:14px}
-#fire.down{background:rgba(255,59,78,.45);border-color:var(--red)}
 #fireL{left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:84px;height:84px;font-size:13px}
-#fireL.down{background:rgba(255,59,78,.45);border-color:var(--red)}
+#fire.down,#fireL.down{background:rgba(255,59,78,.45);border-color:var(--red)}
 #reload{right:max(130px,calc(env(safe-area-inset-right) + 130px));bottom:max(28px,env(safe-area-inset-bottom));width:58px;height:58px;font-size:11px}
-#quit{pointer-events:auto;position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 14px;font-size:13px}
+#pauseBtn{pointer-events:auto;background:var(--panel);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 16px;font-size:14px;font-weight:800;min-height:34px}
 
 #banner{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-weight:900;font-size:clamp(26px,6vw,44px);text-shadow:0 2px 10px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
 #banner.on{opacity:1}
@@ -71,12 +71,11 @@ button,input{font:inherit;color:inherit}
 .dmg{position:absolute;font-weight:900;font-size:22px;text-shadow:0 2px 6px #000;animation:up .7s ease-out forwards}
 .dmg.h{color:var(--red);font-size:28px}
 @keyframes up{to{transform:translateY(-50px);opacity:0}}
-#msg{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);font-size:13px;opacity:.85;text-shadow:0 1px 4px #000;white-space:nowrap}
+#msg{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);font-size:14px;font-weight:700;text-shadow:0 1px 4px #000;white-space:nowrap}
 
-/* screens */
 .scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 30% 20%,#0d3b52 0,#05080c 70%);z-index:5;overflow:auto}
 .scr.on{display:flex}
-.scr.glass{background:rgba(3,8,14,.72);backdrop-filter:blur(4px)}
+.scr.glass{background:rgba(3,8,14,.74);backdrop-filter:blur(4px)}
 .card{width:min(440px,100%);text-align:center}
 h1{font-size:clamp(40px,10vw,58px);line-height:1.02;margin:0 0 6px;font-weight:900;letter-spacing:-.01em}
 h1 em{font-style:normal;color:var(--acc)}
@@ -84,6 +83,7 @@ h1 em{font-style:normal;color:var(--acc)}
 .big{display:block;width:100%;min-height:52px;border:0;border-radius:14px;margin:10px 0;font-weight:800;font-size:17px;cursor:pointer}
 .p{background:var(--acc);color:#02141c}
 .s{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.d{background:rgba(255,59,78,.18);border:1px solid var(--red)}
 .row{display:flex;gap:10px}
 .row input{flex:1;min-width:0}
 input{width:100%;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);padding:0 14px;font-size:17px;text-align:center;user-select:text;-webkit-user-select:text}
@@ -108,7 +108,7 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px
 <div id="hud">
 <div class="top">
 <div class="box hp"><small><b id="myName">You</b><span id="hpTxt">100</span></small><div class="bar"><i id="hpBar"></i></div></div>
-<div class="box score"><b id="score">0 : 0</b><span id="roomTxt">Practice</span></div>
+<div class="mid"><div class="box score"><b id="score">0 : 0</b><span id="roomTxt">Practice</span></div></div>
 <div class="right">
 <div class="box ammo"><span id="ammo">30</span><small> / 30</small></div>
 <div class="box ehp" id="ehpBox"><small><b id="enName">Enemy</b><span id="ehpTxt">100</span></small><div class="bar"><i id="ehpBar"></i></div></div>
@@ -120,37 +120,95 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px
 <div id="dmgs"></div>
 <div id="banner"></div>
 
-<svg id="gun" viewBox="0 0 420 260" aria-hidden="true">
+<!-- AKM, drawn side-on (muzzle left) and turned into first person with CSS -->
+<svg id="gun" viewBox="-40 0 1040 360" aria-hidden="true">
 <defs>
-<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff3ff"/><stop offset=".5" stop-color="#18b7d6"/><stop offset="1" stop-color="#0a5f7a"/></linearGradient>
-<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3c4a"/><stop offset="1" stop-color="#0d151c"/></linearGradient>
-<radialGradient id="mf"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+<linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f66"/><stop offset=".25" stop-color="#2b2e33"/><stop offset=".7" stop-color="#16181b"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>
+<linearGradient id="mt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4147"/><stop offset="1" stop-color="#121417"/></linearGradient>
+<linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8743a"/><stop offset=".35" stop-color="#9a4f1f"/><stop offset=".8" stop-color="#6e3412"/><stop offset="1" stop-color="#4a220b"/></linearGradient>
+<linearGradient id="wd2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b56530"/><stop offset=".5" stop-color="#874317"/><stop offset="1" stop-color="#55280c"/></linearGradient>
+<linearGradient id="grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a3a1c"/><stop offset=".5" stop-color="#5c2a12"/><stop offset="1" stop-color="#3c1a0a"/></linearGradient>
+<linearGradient id="glove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f44"/><stop offset="1" stop-color="#15181b"/></linearGradient>
+<pattern id="grain" width="60" height="8" patternUnits="userSpaceOnUse"><path d="M0 3 Q15 1 30 3 T60 3" stroke="#3a1a06" stroke-width=".8" fill="none" opacity=".45"/><path d="M0 6.5 Q20 5 40 7 T60 6" stroke="#e09050" stroke-width=".5" fill="none" opacity=".25"/></pattern>
+<pattern id="knurl" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#2a1006" stroke-width=".7" opacity=".6"/></pattern>
+<radialGradient id="mf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe680"/><stop offset=".7" stop-color="#ff8a1a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
 </defs>
-<g id="flash"><circle cx="26" cy="58" r="34" fill="url(#mf)"/><path d="M26 58 L-10 40 L18 52 L-6 70 Z" fill="#fff6c0"/></g>
-<rect x="30" y="50" width="110" height="14" rx="4" fill="url(#gd)"/>
-<rect x="40" y="46" width="40" height="22" rx="5" fill="url(#gm)"/>
-<path d="M130 40 L300 34 Q320 34 322 50 L326 92 L140 98 Q124 98 122 84 Z" fill="url(#gm)"/>
-<path d="M150 52 L300 46 L302 58 L152 64 Z" fill="#c9fbff" opacity=".55"/>
-<rect x="190" y="22" width="80" height="14" rx="5" fill="url(#gd)"/>
-<rect x="200" y="14" width="22" height="12" rx="3" fill="#0d151c"/>
-<path d="M180 96 L222 94 L236 180 Q238 196 222 198 L206 198 Z" fill="url(#gd)"/>
-<path d="M238 94 L272 92 L300 200 Q304 214 288 218 L268 220 Q256 220 254 206 Z" fill="url(#gm)"/>
-<path d="M318 44 L408 60 Q418 62 416 74 L406 150 Q404 160 392 158 L330 140 Z" fill="url(#gd)"/>
-<path d="M326 52 L404 66 L400 80 L328 70 Z" fill="#2ee6ff" opacity=".6"/>
-</svg>
 
+<g id="flash">
+<ellipse cx="-6" cy="104" rx="46" ry="26" fill="url(#mf)"/>
+<path d="M-4 104 L-40 86 L-14 100 L-38 104 L-14 108 L-40 122 Z" fill="#fff4c2"/>
+</g>
+
+<path d="M748 82 L985 100 Q998 102 998 116 L998 238 Q998 252 984 250 L960 246 Q900 200 820 172 L748 150 Z" fill="url(#wd2)"/>
+<path d="M748 82 L985 100 Q998 102 998 116 L998 238 Q998 252 984 250 L960 246 Q900 200 820 172 L748 150 Z" fill="url(#grain)"/>
+<path d="M985 100 Q998 102 998 116 L998 238 Q998 252 984 250 L978 249 L978 101 Z" fill="#1c1e21"/>
+<path d="M760 88 L975 104" stroke="#e8a060" stroke-width="2" opacity=".35"/>
+
+<path d="M488 156 L568 156 Q562 230 520 300 Q505 324 482 340 L414 312 Q446 286 462 246 Q478 206 488 156 Z" fill="url(#mt)"/>
+<path d="M500 166 Q492 232 452 296" stroke="#6b7078" stroke-width="3" fill="none" opacity=".55"/>
+<path d="M528 166 Q520 236 476 306" stroke="#000" stroke-width="2" fill="none" opacity=".5"/>
+<path d="M552 166 Q546 236 504 310" stroke="#6b7078" stroke-width="2" fill="none" opacity=".35"/>
+<path d="M414 312 L482 340 L486 332 L420 304 Z" fill="#2c3035"/>
+
+<path d="M272 98 L436 96 L436 144 Q380 150 290 146 Q268 144 266 126 Z" fill="url(#wd)"/>
+<path d="M272 98 L436 96 L436 144 Q380 150 290 146 Q268 144 266 126 Z" fill="url(#grain)"/>
+<path d="M300 104 L420 103" stroke="#3a1a06" stroke-width="1.5" opacity=".5"/>
+
+<rect x="20" y="98" width="260" height="13" rx="3" fill="url(#mt2)"/>
+<path d="M-2 95 L30 95 L30 114 L8 114 Z" fill="url(#mt)"/>
+<rect x="56" y="88" width="40" height="28" rx="4" fill="url(#mt)"/>
+<path d="M64 88 L64 52 Q64 46 70 46 L72 46 L72 88 Z" fill="#1a1c1f"/>
+<path d="M82 88 L82 50 L88 50 L88 88 Z" fill="#1a1c1f"/>
+<rect x="74" y="58" width="4" height="30" fill="#0e0f11"/>
+<rect x="196" y="76" width="40" height="42" rx="5" fill="url(#mt)"/>
+<rect x="150" y="112" width="74" height="8" rx="3" fill="#1d1f22"/>
+
+<rect x="228" y="74" width="80" height="16" rx="6" fill="url(#mt2)"/>
+<path d="M304 70 L436 70 L436 94 L304 94 Q296 82 304 70 Z" fill="url(#wd)"/>
+<path d="M304 70 L436 70 L436 94 L304 94 Q296 82 304 70 Z" fill="url(#grain)"/>
+<path d="M310 75 L432 75" stroke="#e8a060" stroke-width="2" opacity=".35"/>
+
+<path d="M430 70 L756 72 L760 84 L760 156 L430 158 Z" fill="url(#mt)"/>
+<path d="M470 66 L742 66 Q756 66 756 76 L470 76 Z" fill="#33373c"/>
+<path d="M430 58 L488 58 L494 70 L430 70 Z" fill="#202327"/>
+<rect x="444" y="50" width="30" height="10" rx="2" fill="#1a1c1f"/>
+<rect x="430" y="94" width="330" height="3" fill="#000" opacity=".4"/>
+<rect x="560" y="82" width="150" height="16" rx="2" fill="#070809"/>
+<rect x="566" y="85" width="80" height="10" fill="#4b5056"/>
+<rect x="638" y="84" width="30" height="12" rx="3" fill="#6e747c"/>
+<circle cx="668" cy="90" r="9" fill="#555a61"/>
+<path d="M592 108 L728 104 L732 112 L596 118 Z" fill="#41464c"/>
+<circle cx="725" cy="108" r="6" fill="#30343a"/>
+<circle cx="452" cy="132" r="3.5" fill="#55595f"/><circle cx="476" cy="140" r="3.5" fill="#55595f"/><circle cx="590" cy="140" r="3.5" fill="#55595f"/><circle cx="720" cy="140" r="3.5" fill="#55595f"/>
+<circle id="ejectPt" cx="640" cy="88" r="1" fill="none"/>
+
+<path d="M600 156 L606 194 Q610 206 626 206 L688 206 L688 194 L628 194 Q618 194 616 184 L614 156 Z" fill="#1b1d20"/>
+<path d="M640 156 Q644 172 636 186 L644 186 Q654 170 650 156 Z" fill="#2c2f33"/>
+
+<path d="M686 156 L748 156 Q752 160 752 168 L768 296 Q770 312 754 314 L722 318 Q706 318 704 304 L684 176 Z" fill="url(#grip)"/>
+<path d="M686 156 L748 156 Q752 160 752 168 L768 296 Q770 312 754 314 L722 318 Q706 318 704 304 L684 176 Z" fill="url(#knurl)"/>
+
+<path d="M300 138 Q302 124 326 124 L414 126 Q434 130 432 150 Q428 178 398 184 L336 184 Q302 180 300 156 Z" fill="url(#glove)"/>
+<path d="M322 140 L412 142 M320 158 L414 160 M326 174 L402 176" stroke="#0a0b0c" stroke-width="3" opacity=".55"/>
+<path d="M334 92 Q356 84 390 88 Q404 92 400 102 L340 106 Q326 104 334 92 Z" fill="url(#glove)"/>
+<path d="M690 170 Q700 150 736 152 L790 168 Q822 188 818 232 Q812 290 770 300 L734 300 Q706 290 702 254 Z" fill="url(#glove)"/>
+<path d="M700 200 L790 214 M704 232 L796 246 M708 262 L790 276" stroke="#0a0b0c" stroke-width="3" opacity=".55"/>
+<path d="M650 172 Q672 168 696 176 L700 190 Q672 186 652 186 Z" fill="#2a2e33"/>
+</svg>
+</div>
+
+<div id="ctrls">
 <div class="ctl" id="fireL">FIRE</div>
 <div class="ctl" id="reload">RELOAD</div>
 <div class="ctl" id="fire">FIRE</div>
-<button id="quit">Leave</button>
+<button id="pauseBtn" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 66px)">❚❚ Menu</button>
 </div>
 
-<!-- Start screen -->
 <section class="scr on" id="sMenu">
 <div class="card">
 <h1>AR <em>Duel</em></h1>
 <p class="sub">Point your camera at your friend and shoot. First to 3 eliminations wins.</p>
-<div class="warn" id="secWarn">The camera only works on an <b>https://</b> address. Host this file (for example on Netlify Drop) and open that link.</div>
+<div class="warn" id="secWarn">The camera only works on an <b>https://</b> address.</div>
 <input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
 <button class="big p" id="bCreate">Create room</button>
 <div class="row"><input id="joinCode" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em"><button class="big s" id="bJoin">Join</button></div>
@@ -159,7 +217,6 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px
 </div>
 </section>
 
-<!-- Loading / waiting -->
 <section class="scr glass" id="sWait">
 <div class="card">
 <p class="sub" id="waitTitle">Loading…</p>
@@ -169,7 +226,16 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px
 </div>
 </section>
 
-<!-- End -->
+<section class="scr glass" id="sPause">
+<div class="card">
+<h1 style="font-size:40px">Paused</h1>
+<p class="sub" id="pauseTxt">The match keeps going while this menu is open.</p>
+<button class="big p" id="bResume">Resume</button>
+<button class="big s" id="bFull">Full screen</button>
+<button class="big d" id="bLeave">Leave match</button>
+</div>
+</section>
+
 <section class="scr glass end" id="sEnd">
 <div class="card">
 <h1 id="endTitle">VICTORY</h1>
@@ -179,7 +245,6 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px
 </div>
 </section>
 
-<!-- Rotate hint -->
 <section class="scr glass" id="rot"><div class="card"><h1 style="font-size:34px">Turn your phone sideways</h1><p class="sub">The game plays in landscape.</p></div></section>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -189,57 +254,79 @@ input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px
 {
 const $ = id => document.getElementById(id);
 const PREFIX = 'ar-duel-lhy-';
-const WIN = 3, MAXHP = 100, MAG = 30, RATE = 115, RELOAD_MS = 1800;
+const WIN = 3, MAXHP = 100, MAG = 30, RATE = 100, RELOAD_MS = 2200;
 const BODY = 12, HEAD = 34;
 
 const S = {
 mode: 'menu', hp: MAXHP, ehp: MAXHP, ammo: MAG, me: 0, en: 0,
 alive: true, reloading: false, firing: false, lastShot: 0,
 dets: [], detAt: 0, model: null, stream: null,
-peer: null, conn: null, code: '', enemyName: 'Enemy', soloHits: 0
+peer: null, conn: null, code: '', enemyName: 'Enemy', soloHits: 0,
+versus: false, isHost: false, hostId: '', reconnecting: false, rcTimer: 0, giveUpTimer: 0, paused: false
 };
 
-/* ---------- screens ---------- */
-const screens = ['sMenu', 'sWait', 'sEnd'];
-function show(id) { screens.forEach(s => $(s).classList.toggle('on', s === id)); $('hud').classList.toggle('on', !id); $('rot').classList.toggle('on', !id); }
+const screens = ['sMenu', 'sWait', 'sEnd', 'sPause'];
+function show(id) {
+screens.forEach(s => $(s).classList.toggle('on', s === id));
+const playing = !id || id === 'sPause';
+$('hud').classList.toggle('on', playing); $('ctrls').classList.toggle('on', !id); $('rot').classList.toggle('on', !id);
+}
 function wait(title, code, txt) { $('waitTitle').textContent = title; $('waitCode').textContent = code || ''; $('waitTxt').textContent = txt || ''; show('sWait'); }
 
 if (!window.isSecureContext) $('secWarn').style.display = 'block';
 try { $('name').value = localStorage.getItem('arduel-name') || ''; } catch (e) {}
 const myName = () => ($('name').value.trim() || 'Player').slice(0, 12);
 
-/* ---------- audio ---------- */
-let AC = null, noiseBuf = null;
+/* ---------- audio: synthesized AKM ---------- */
+let AC = null, OUT = null, noiseBuf = null, tailBuf = null;
 function audio() {
-if (AC) return;
+if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return; }
 try {
 AC = new (window.AudioContext || window.webkitAudioContext)();
-noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.25, AC.sampleRate);
-const d = noiseBuf.getChannelData(0);
-for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.001; comp.release.value = 0.12;
+OUT = AC.createGain(); OUT.gain.value = 0.9; OUT.connect(comp).connect(AC.destination);
+const mk = (sec, pw) => { const b = AC.createBuffer(1, AC.sampleRate * sec, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, pw); return b; };
+noiseBuf = mk(0.35, 3); tailBuf = mk(0.9, 2.2);
 } catch (e) { AC = null; }
+}
+function noise(buf, type, f0, f1, dur, vol, t) {
+const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+s.buffer = buf; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+s.connect(f).connect(g).connect(OUT); s.start(t); s.stop(t + dur + 0.05);
+}
+function osc(type, f0, f1, dur, vol, t) {
+const o = AC.createOscillator(), g = AC.createGain();
+o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+o.connect(g).connect(OUT); o.start(t); o.stop(t + dur + 0.02);
 }
 function sShot() {
 if (!AC) return;
-const t = AC.currentTime, src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-src.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(400, t + 0.15);
-g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-src.connect(f).connect(g).connect(AC.destination); src.start(t);
+const t = AC.currentTime + 0.005, j = 0.94 + Math.random() * 0.12;
+noise(noiseBuf, 'highpass', 2600 * j, 900, 0.05, 1.0, t);
+noise(noiseBuf, 'lowpass', 4200 * j, 260, 0.22, 1.1, t);
+osc('sine', 150 * j, 38, 0.16, 1.0, t);
+osc('triangle', 95 * j, 45, 0.09, 0.6, t);
+noise(noiseBuf, 'bandpass', 2400, 1800, 0.025, 0.35, t + 0.045);
+noise(tailBuf, 'lowpass', 1400, 180, 0.75, 0.18, t + 0.02);
 }
-function tone(freq, dur, type, vol) {
+function tone(freq, dur, type, vol) { if (AC) osc(type, freq, freq * 0.98, dur, vol, AC.currentTime); }
+function sTink() {
 if (!AC) return;
-const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
-o.type = type; o.frequency.setValueAtTime(freq, t);
-g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+const t = AC.currentTime, f = 3800 + Math.random() * 1600;
+osc('sine', f, f * 0.97, 0.12, 0.05, t); osc('sine', f * 1.5, f * 1.45, 0.08, 0.03, t);
 }
-const sHit = head => { tone(head ? 1800 : 1250, 0.06, 'square', 0.12); };
-const sHurt = () => { tone(90, 0.25, 'sawtooth', 0.35); };
+const sHit = head => tone(head ? 1800 : 1250, 0.06, 'square', 0.12);
+const sHurt = () => osc('sawtooth', 110, 50, 0.25, 0.4, AC.currentTime);
 const sClick = () => tone(400, 0.04, 'square', 0.08);
+function sMagOut() { if (!AC) return; const t = AC.currentTime; noise(noiseBuf, 'bandpass', 1500, 900, 0.06, 0.5, t); noise(noiseBuf, 'bandpass', 900, 600, 0.08, 0.4, t + 0.12); }
+function sMagIn() { if (!AC) return; const t = AC.currentTime; noise(noiseBuf, 'bandpass', 1200, 800, 0.07, 0.7, t); noise(noiseBuf, 'bandpass', 2600, 1800, 0.05, 0.6, t + 0.25); noise(noiseBuf, 'bandpass', 2000, 1400, 0.05, 0.6, t + 0.38); }
 
 /* ---------- camera + model ---------- */
 async function initCam() {
-if (S.stream) return;
+const tr = S.stream && S.stream.getVideoTracks()[0];
+if (tr && tr.readyState === 'live') { $('cam').play().catch(() => {}); return; }
 S.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
 const v = $('cam'); v.srcObject = S.stream; await v.play().catch(() => {});
 await new Promise(r => v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }));
@@ -259,7 +346,7 @@ await initModel();
 async function detectLoop() {
 const v = $('cam');
 while (true) {
-if (S.mode !== 'menu' && v.readyState >= 2) {
+if (S.mode === 'play' && !document.hidden && v.readyState >= 2) {
 try {
 const r = await S.model.detect(v, 6, 0.45);
 S.dets = r.filter(d => d.class === 'person').map(d => d.bbox);
@@ -270,7 +357,6 @@ await new Promise(r => setTimeout(r, 70));
 }
 }
 
-/* ---------- video <-> screen mapping (object-fit: cover) ---------- */
 function mapping() {
 const v = $('cam'), W = innerWidth, H = innerHeight, vw = v.videoWidth || 1, vh = v.videoHeight || 1;
 const s = Math.max(W / vw, H / vh);
@@ -290,11 +376,29 @@ if (!best || head) best = { head };
 return best;
 }
 
-/* ---------- drawing ---------- */
+/* ---------- canvas: target boxes + shell casings ---------- */
 const cv = $('fx'), ctx = cv.getContext('2d');
 function resize() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener('resize', resize); resize();
-function draw() {
+const casings = [];
+function eject() {
+const r = $('ejectPt').getBoundingClientRect();
+if (casings.length > 40) casings.shift();
+casings.push({ x: r.left, y: r.top, vx: 4 + Math.random() * 4, vy: -9 - Math.random() * 4, a: Math.random() * 6, va: 0.25 + Math.random() * 0.35, z: 1, b: 0, floor: innerHeight - 8 - Math.random() * 30, t: 0 });
+}
+function drawCasing(c) {
+const L = 22 * c.z, W = 7 * c.z;
+ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
+const g = ctx.createLinearGradient(0, -W / 2, 0, W / 2);
+g.addColorStop(0, '#fff0b0'); g.addColorStop(.35, '#e0a948'); g.addColorStop(1, '#8a5a17');
+ctx.fillStyle = g;
+ctx.beginPath(); ctx.moveTo(-L / 2, -W / 2); ctx.lineTo(L / 2 - W * .9, -W / 2); ctx.lineTo(L / 2, -W * .28); ctx.lineTo(L / 2, W * .28); ctx.lineTo(L / 2 - W * .9, W / 2); ctx.lineTo(-L / 2, W / 2); ctx.closePath(); ctx.fill();
+ctx.fillStyle = '#6b4310'; ctx.fillRect(-L / 2, -W / 2, 2.2 * c.z, W);
+ctx.restore();
+}
+let lastT = performance.now();
+function draw(now) {
+const dt = Math.min(2.5, Math.max(0, (now - lastT) / 16.67)); lastT = now;
 ctx.clearRect(0, 0, innerWidth, innerHeight);
 if (S.mode === 'play' && performance.now() - S.detAt < 600) {
 const m = mapping();
@@ -307,8 +411,19 @@ ctx.moveTo(X + Wd - c, Y); ctx.lineTo(X + Wd, Y); ctx.lineTo(X + Wd, Y + c);
 ctx.moveTo(X, Y + Ht - c); ctx.lineTo(X, Y + Ht); ctx.lineTo(X + c, Y + Ht);
 ctx.moveTo(X + Wd - c, Y + Ht); ctx.lineTo(X + Wd, Y + Ht); ctx.lineTo(X + Wd, Y + Ht - c);
 ctx.stroke();
-ctx.fillText(S.conn ? S.enemyName.toUpperCase() : 'TARGET', X + 4, Y - 6);
+ctx.fillText(S.versus ? S.enemyName.toUpperCase() : 'TARGET', X + 4, Y - 6);
 }
+}
+for (let i = casings.length - 1; i >= 0; i--) {
+const c = casings[i];
+c.t += dt; c.vy += 0.75 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.va * dt;
+if (c.y > c.floor && c.vy > 0) {
+if (c.b < 2) { c.vy *= -0.32; c.vx *= 0.45; c.va *= -0.6; c.b++; c.y = c.floor; if (c.b === 1) sTink(); }
+else { c.vy = 0; c.vx *= 0.8; c.va *= 0.8; c.y = c.floor; }
+}
+const alpha = c.t > 70 ? Math.max(0, 1 - (c.t - 70) / 25) : 1;
+if (alpha <= 0 || c.x > innerWidth + 40) { casings.splice(i, 1); continue; }
+ctx.globalAlpha = alpha; drawCasing(c); ctx.globalAlpha = 1;
 }
 $('cross').classList.toggle('lock', S.mode === 'play' && !!target());
 requestAnimationFrame(draw);
@@ -320,10 +435,10 @@ function hud() {
 $('hpTxt').textContent = Math.max(0, S.hp); $('hpBar').style.width = Math.max(0, S.hp) + '%';
 $('ehpTxt').textContent = Math.max(0, S.ehp); $('ehpBar').style.width = Math.max(0, S.ehp) + '%';
 $('ammo').textContent = S.reloading ? '…' : S.ammo;
-$('score').textContent = S.conn ? `${S.me} : ${S.en}` : `Hits ${S.soloHits}`;
+$('score').textContent = S.versus ? `${S.me} : ${S.en}` : `Hits ${S.soloHits}`;
 $('enName').textContent = S.enemyName;
 $('myName').textContent = myName();
-$('ehpBox').style.display = S.conn ? '' : 'none';
+$('ehpBox').style.display = S.versus ? '' : 'none';
 }
 let bannerT;
 function banner(txt, color, ms = 1400) {
@@ -338,26 +453,29 @@ $('dmgs').appendChild(e); setTimeout(() => e.remove(), 700);
 }
 
 /* ---------- shooting ---------- */
+let crossT;
 function shoot() {
 if (!S.alive || S.reloading || S.mode !== 'play') return;
 if (S.ammo <= 0) { sClick(); reload(); return; }
 S.ammo--; S.lastShot = performance.now(); sShot();
-const g = $('gun'); g.classList.add('kick'); setTimeout(() => g.classList.remove('kick'), 60);
+const g = $('gun'); g.classList.add('kick'); setTimeout(() => g.classList.remove('kick'), 55);
+$('cross').classList.add('bloom'); clearTimeout(crossT); crossT = setTimeout(() => $('cross').classList.remove('bloom'), 140);
+eject();
 const t = target();
 if (t) {
 const d = t.head ? HEAD : BODY;
 const hm = $('hitm'); hm.classList.toggle('head', t.head); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
 sHit(t.head); dmgNum(d, t.head);
-if (S.conn) send({ t: 'hit', d, h: t.head }); else S.soloHits++;
+if (S.versus) send({ t: 'hit', d, h: t.head }); else S.soloHits++;
 }
 if (S.ammo === 0) reload();
 hud();
 }
 function reload() {
 if (S.reloading || S.ammo === MAG) return;
-S.reloading = true; $('gun').classList.add('reload'); hud();
-tone(300, 0.08, 'square', 0.08);
-setTimeout(() => { S.ammo = MAG; S.reloading = false; $('gun').classList.remove('reload'); tone(600, 0.06, 'square', 0.1); hud(); }, RELOAD_MS);
+S.reloading = true; S.firing = false; $('gun').classList.add('reload'); hud(); sMagOut();
+setTimeout(sMagIn, RELOAD_MS - 650);
+setTimeout(() => { S.ammo = MAG; S.reloading = false; $('gun').classList.remove('reload'); hud(); }, RELOAD_MS);
 }
 function loop() {
 if (S.firing && performance.now() - S.lastShot >= RATE) shoot();
@@ -379,7 +497,7 @@ h.style.transition = 'opacity .45s'; h.style.opacity = S.hp < 35 ? .45 : 0;
 }
 function takeHit(d, head) {
 if (!S.alive || S.mode !== 'play') return;
-S.hp = Math.max(0, S.hp - d); sHurt(); flashHurt();
+S.hp = Math.max(0, S.hp - d); if (AC) sHurt(); flashHurt();
 try { navigator.vibrate && navigator.vibrate(head ? 120 : 50); } catch (e) {}
 send({ t: 'hp', v: S.hp });
 if (S.hp <= 0) die();
@@ -415,16 +533,31 @@ $('endScore').textContent = `${myName()} ${S.me} : ${S.en} ${S.enemyName}`;
 show('sEnd');
 }
 function resetMatch() {
-Object.assign(S, { hp: MAXHP, ehp: MAXHP, ammo: MAG, me: 0, en: 0, alive: true, reloading: false, firing: false, soloHits: 0 });
+Object.assign(S, { hp: MAXHP, ehp: MAXHP, ammo: MAG, me: 0, en: 0, alive: true, reloading: false, firing: false, soloHits: 0, paused: false });
 $('hurt').style.opacity = 0; $('gun').classList.remove('reload'); msg('');
 }
 function startPlay() {
 resetMatch(); S.mode = 'play'; show(null); hud();
-$('roomTxt').textContent = S.conn ? `Room ${S.code} · first to ${WIN}` : 'Practice';
-banner(S.conn ? 'FIGHT!' : 'PRACTICE', '#2ee6ff', 1000);
+$('roomTxt').textContent = S.versus ? `Room ${S.code} · first to ${WIN}` : 'Practice';
+banner(S.versus ? 'FIGHT!' : 'PRACTICE', '#2ee6ff', 1000);
 }
 
-/* ---------- networking (PeerJS) ---------- */
+/* ---------- pause menu ---------- */
+function pause() { if (S.mode !== 'play') return; S.firing = false; S.paused = true; $('pauseTxt').textContent = S.versus ? 'The match keeps going while this menu is open.' : 'Practice is paused.'; show('sPause'); }
+function resume() { S.paused = false; show(null); audio(); initCam().catch(() => {}); }
+$('pauseBtn').addEventListener('click', pause);
+$('bResume').addEventListener('click', resume);
+$('bLeave').addEventListener('click', () => toMenu());
+const fsEl = document.documentElement;
+if (!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen)) $('bFull').style.display = 'none';
+$('bFull').addEventListener('click', () => {
+try {
+if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (r && r.catch) r.catch(() => {}); }
+} catch (e) {}
+});
+
+/* ---------- networking with auto-reconnect ---------- */
 function send(o) { try { S.conn && S.conn.open && S.conn.send(o); } catch (e) {} }
 function onData(o) {
 if (!o || typeof o !== 'object') return;
@@ -434,36 +567,72 @@ else if (o.t === 'hit') takeHit(+o.d || 0, !!o.h);
 else if (o.t === 'hp') { S.ehp = Math.max(0, +o.v || 0); hud(); }
 else if (o.t === 'kill') gotKill();
 else if (o.t === 'rematch') startPlay();
+else if (o.t === 'sync') { S.me = Math.max(S.me, +o.en || 0); S.en = Math.max(S.en, +o.me || 0); hud(); }
 }
-function setupConn(c, isHost) {
-S.conn = c;
+const inMatch = () => S.mode === 'play' || S.mode === 'end';
+function setupConn(c) {
 c.on('open', () => {
+if (S.conn && S.conn !== c && S.conn.open) { c.close(); return; }
+S.conn = c; S.reconnecting = false; clearTimeout(S.giveUpTimer); clearTimeout(S.rcTimer);
 send({ t: 'hi', n: myName() });
-if (isHost) { wait('Player joined!', '', 'Starting…'); setTimeout(() => { send({ t: 'start' }); startPlay(); }, 900); }
+if (inMatch()) { send({ t: 'sync', me: S.me, en: S.en }); msg(''); banner('RECONNECTED', '#2ee6ff', 900); return; }
+if (S.isHost) { wait('Player joined!', '', 'Starting…'); setTimeout(() => { send({ t: 'start' }); startPlay(); }, 900); }
 else wait('Connected!', '', 'Waiting for the host…');
 });
 c.on('data', onData);
-c.on('close', lost);
-c.on('error', lost);
+c.on('close', () => dropped(c));
+c.on('error', () => dropped(c));
 }
-function lost() {
-if (S.mode === 'menu') return;
-S.conn = null; S.mode = 'menu';
-wait('Connection lost', '', 'The other player left or the network dropped.');
+function dropped(c) {
+if (c !== S.conn) return;
+S.conn = null;
+if (!S.versus || S.mode === 'menu') return;
+if (!inMatch()) { S.mode = 'menu'; wait('Connection lost', '', 'The other player left or the network dropped.'); return; }
+startReconnect();
+}
+function startReconnect() {
+if (S.reconnecting) return;
+S.reconnecting = true; msg('Connection lost, reconnecting…');
+clearTimeout(S.giveUpTimer);
+S.giveUpTimer = setTimeout(() => {
+if (!S.reconnecting) return;
+S.reconnecting = false; S.mode = 'menu'; closeNet();
+wait('Connection lost', '', 'Could not reconnect to the other player.');
+}, 90000);
+reconnectTick();
+}
+function reconnectTick() {
+if (!S.reconnecting || !S.peer) return;
+if (S.peer.destroyed) { S.peer = makePeer(S.isHost ? S.hostId : undefined); }
+else if (S.peer.disconnected) { try { S.peer.reconnect(); } catch (e) {} }
+else if (!S.isHost && S.peer.open) { setupConn(S.peer.connect(S.hostId, { reliable: true })); }
+S.rcTimer = setTimeout(reconnectTick, 4000);
+}
+function makePeer(id) {
+const p = id ? new Peer(id) : new Peer();
+p.on('disconnected', () => { setTimeout(() => { if (p === S.peer && !p.destroyed && p.disconnected) { try { p.reconnect(); } catch (e) {} } }, 1000); });
+p.on('connection', c => { if (!S.isHost) { c.close(); return; } if (S.conn && S.conn.open) { c.close(); return; } setupConn(c); });
+return p;
 }
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.random() * A.length | 0]; return s; }
-function closeNet() { try { S.conn && S.conn.close(); } catch (e) {} try { S.peer && S.peer.destroy(); } catch (e) {} S.conn = null; S.peer = null; }
+function closeNet() {
+S.reconnecting = false; clearTimeout(S.rcTimer); clearTimeout(S.giveUpTimer);
+const c = S.conn, p = S.peer; S.conn = null; S.peer = null;
+try { c && c.close(); } catch (e) {} try { p && p.destroy(); } catch (e) {}
+}
 
 async function host() {
 saveName();
 try { await prepare(); } catch (e) { return fail(e); }
-S.mode = 'wait';
+S.mode = 'wait'; S.isHost = true; S.versus = true;
 const tryOpen = () => {
-S.code = newCode();
-S.peer = new Peer(PREFIX + S.code);
-S.peer.on('open', () => wait('Your room code', S.code, 'On the other phone, open this page, type the code and tap Join.'));
-S.peer.on('connection', c => { if (S.conn) { c.close(); return; } setupConn(c, true); });
-S.peer.on('error', e => { if (e.type === 'unavailable-id') { S.peer.destroy(); tryOpen(); } else netErr(e); });
+S.code = newCode(); S.hostId = PREFIX + S.code;
+const p = makePeer(S.hostId); S.peer = p;
+p.on('open', () => { if (!inMatch()) wait('Your room code', S.code, 'On the other phone, open this page, type the code and tap Join.'); });
+p.on('error', e => {
+if (e.type === 'unavailable-id' && !inMatch()) { p.destroy(); tryOpen(); }
+else if (!inMatch()) netErr(e);
+});
 };
 tryOpen();
 }
@@ -472,16 +641,16 @@ const code = $('joinCode').value.trim().toUpperCase();
 if (code.length !== 4) { $('joinCode').focus(); return; }
 saveName();
 try { await prepare(); } catch (e) { return fail(e); }
-S.mode = 'wait'; S.code = code;
+S.mode = 'wait'; S.code = code; S.isHost = false; S.versus = true; S.hostId = PREFIX + code;
 wait('Joining room', code, 'Connecting…');
-S.peer = new Peer();
-S.peer.on('open', () => setupConn(S.peer.connect(PREFIX + code, { reliable: true }), false));
-S.peer.on('error', e => netErr(e));
+const p = makePeer(); S.peer = p;
+p.on('open', () => { if (!inMatch() && p === S.peer) setupConn(p.connect(S.hostId, { reliable: true })); });
+p.on('error', e => { if (!inMatch()) netErr(e); });
 }
 async function solo() {
 saveName();
 try { await prepare(); } catch (e) { return fail(e); }
-closeNet(); startPlay();
+closeNet(); S.versus = false; S.isHost = false; startPlay();
 }
 function netErr(e) {
 const t = e && e.type === 'peer-unavailable' ? 'Room not found. Check the code.' : 'Network problem: ' + (e && (e.type || e.message) || 'unknown');
@@ -495,18 +664,40 @@ const t = n === 'NotAllowedError' ? 'Camera permission was denied. Allow camera 
 S.mode = 'menu'; wait('Can\'t start', '', t);
 }
 function saveName() { try { localStorage.setItem('arduel-name', myName()); } catch (e) {} }
-function toMenu() { S.mode = 'menu'; closeNet(); S.firing = false; show('sMenu'); }
+function toMenu() { S.mode = 'menu'; S.paused = false; closeNet(); S.versus = false; S.firing = false; show('sMenu'); }
+
+/* ---------- leaving the screen and coming back ---------- */
+function comeBack() {
+if (S.mode === 'menu' || S.mode === 'wait' && !S.stream) return;
+audio();
+initCam().then(() => { if (S.mode === 'play' && !S.paused) msg(S.reconnecting ? 'Connection lost, reconnecting…' : ''); })
+.catch(() => { if (S.mode === 'play') msg('Tap the screen to turn the camera back on'); });
+if (S.versus && inMatch()) {
+if (S.peer && S.peer.disconnected && !S.peer.destroyed) { try { S.peer.reconnect(); } catch (e) {} }
+if (!(S.conn && S.conn.open)) startReconnect();
+}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { S.firing = false; document.querySelectorAll('.ctl.down').forEach(b => b.classList.remove('down')); } else comeBack(); });
+addEventListener('pageshow', comeBack);
+document.addEventListener('pointerdown', () => {
+if (S.mode === 'menu') return;
+if (AC && AC.state !== 'running') AC.resume().catch(() => {});
+const v = $('cam'); if (v.paused && v.srcObject) v.play().catch(() => {});
+const tr = S.stream && S.stream.getVideoTracks()[0];
+if (S.stream && (!tr || tr.readyState !== 'live')) initCam().then(() => msg(S.reconnecting ? 'Connection lost, reconnecting…' : '')).catch(() => {});
+}, true);
 
 $('bCreate').addEventListener('click', host);
 $('bJoin').addEventListener('click', join);
 $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 $('bSolo').addEventListener('click', solo);
-$('bCancel').addEventListener('click', toMenu);
-$('quit').addEventListener('click', toMenu);
-$('bMenu').addEventListener('click', toMenu);
-$('bAgain').addEventListener('click', () => { if (S.conn) { send({ t: 'rematch' }); startPlay(); } else startPlay(); });
+$('bCancel').addEventListener('click', () => toMenu());
+$('bMenu').addEventListener('click', () => toMenu());
+$('bAgain').addEventListener('click', () => { if (S.versus) { send({ t: 'rematch' }); startPlay(); } else startPlay(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 hud();
+
+if (/[?&]preview\b/.test(location.search)) { S.versus = true; startPlay(); window.__shoot = () => { S.ammo = 30; shoot(); }; }
 }
 </script>
 </body>
