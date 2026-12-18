@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05080c">
+<title>AR Duel</title>
+<style>
+:root{--acc:#2ee6ff;--red:#ff3b4e;--gold:#ffd84a;--ink:#eaf6ff;--bg:#05080c;--panel:rgba(5,12,20,.82)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,40,60,0) 35%,rgba(255,30,50,.75) 100%);transition:opacity .35s}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#hud.on{display:block}
+
+/* top bar */
+.top{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.box{background:var(--panel);border:1px solid rgba(46,230,255,.25);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px)}
+.hp{width:min(34vw,230px)}
+.hp small,.ehp small{display:flex;justify-content:space-between;font-size:13px;opacity:.85}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22e08a,var(--acc));transition:width .2s}
+.ehp .bar i{background:linear-gradient(90deg,#ff7a45,var(--red))}
+.score{text-align:center;font-weight:800;font-size:22px;letter-spacing:.02em}
+.score span{font-size:12px;font-weight:500;opacity:.75;display:block}
+.right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.ammo{font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.ammo small{font-size:14px;opacity:.6}
+.ehp{width:min(26vw,170px)}
+
+/* crosshair */
+#cross{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%)}
+#cross b{position:absolute;background:#fff;box-shadow:0 0 4px #000}
+#cross b:nth-child(1){left:22px;top:0;width:2px;height:14px}
+#cross b:nth-child(2){left:22px;bottom:0;width:2px;height:14px}
+#cross b:nth-child(3){top:22px;left:0;height:2px;width:14px}
+#cross b:nth-child(4){top:22px;right:0;height:2px;width:14px}
+#cross.lock b{background:var(--red)}
+#hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
+#hitm b{position:absolute;background:#fff}
+#hitm b:nth-child(1){left:16px;top:0;width:2px;height:11px}#hitm b:nth-child(2){left:16px;bottom:0;width:2px;height:11px}
+#hitm b:nth-child(3){top:16px;left:0;height:2px;width:11px}#hitm b:nth-child(4){top:16px;right:0;height:2px;width:11px}
+#hitm.head b{background:var(--red)}
+#hitm.show{animation:hm .25s ease-out}
+@keyframes hm{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.4)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
+
+/* gun */
+#gun{position:absolute;right:16%;bottom:-6%;width:min(52vw,420px);transform-origin:80% 90%;transform:rotate(-14deg);transition:transform .07s ease-out;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+#gun.kick{transform:rotate(-11deg) translate(10px,16px)}
+#gun.reload{transform:rotate(18deg) translate(30px,70px);transition:transform .35s}
+#flash{opacity:0}
+#gun.kick #flash{opacity:1}
+
+/* buttons */
+.ctl{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,20,30,.35);display:grid;place-items:center;font-weight:800;letter-spacing:.04em;touch-action:none}
+#fire{right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:96px;height:96px;font-size:14px}
+#fire.down{background:rgba(255,59,78,.45);border-color:var(--red)}
+#fireL{left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:84px;height:84px;font-size:13px}
+#fireL.down{background:rgba(255,59,78,.45);border-color:var(--red)}
+#reload{right:max(130px,calc(env(safe-area-inset-right) + 130px));bottom:max(28px,env(safe-area-inset-bottom));width:58px;height:58px;font-size:11px}
+#quit{pointer-events:auto;position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 14px;font-size:13px}
+
+#banner{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-weight:900;font-size:clamp(26px,6vw,44px);text-shadow:0 2px 10px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
+#banner.on{opacity:1}
+#dmgs{position:absolute;inset:0}
+.dmg{position:absolute;font-weight:900;font-size:22px;text-shadow:0 2px 6px #000;animation:up .7s ease-out forwards}
+.dmg.h{color:var(--red);font-size:28px}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#msg{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);font-size:13px;opacity:.85;text-shadow:0 1px 4px #000;white-space:nowrap}
+
+/* screens */
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 30% 20%,#0d3b52 0,#05080c 70%);z-index:5;overflow:auto}
+.scr.on{display:flex}
+.scr.glass{background:rgba(3,8,14,.72);backdrop-filter:blur(4px)}
+.card{width:min(440px,100%);text-align:center}
+h1{font-size:clamp(40px,10vw,58px);line-height:1.02;margin:0 0 6px;font-weight:900;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{opacity:.8;margin:0 0 22px}
+.big{display:block;width:100%;min-height:52px;border:0;border-radius:14px;margin:10px 0;font-weight:800;font-size:17px;cursor:pointer}
+.p{background:var(--acc);color:#02141c}
+.s{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.row{display:flex;gap:10px}
+.row input{flex:1;min-width:0}
+input{width:100%;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);padding:0 14px;font-size:17px;text-align:center;user-select:text;-webkit-user-select:text}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row .big{width:auto;padding:0 20px;margin:0}
+.code{font-size:56px;font-weight:900;letter-spacing:.16em;color:var(--gold);margin:6px 0}
+.hint{font-size:13px;opacity:.7;margin-top:14px}
+.warn{background:rgba(255,59,78,.15);border:1px solid var(--red);border-radius:12px;padding:10px;font-size:14px;margin-bottom:14px;display:none}
+.end h1{font-size:clamp(52px,13vw,84px)}
+.win h1{color:var(--gold)}.lose h1{color:var(--red)}
+.final{font-size:22px;font-weight:800;margin-bottom:18px}
+#rot{display:none}
+@media (orientation:portrait){#rot.on{display:flex}}
+</style>
+</head>
+<body>
+
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="fx"></canvas>
+<div id="hurt"></div>
+
+<div id="hud">
+<div class="top">
+<div class="box hp"><small><b id="myName">You</b><span id="hpTxt">100</span></small><div class="bar"><i id="hpBar"></i></div></div>
+<div class="box score"><b id="score">0 : 0</b><span id="roomTxt">Practice</span></div>
+<div class="right">
+<div class="box ammo"><span id="ammo">30</span><small> / 30</small></div>
+<div class="box ehp" id="ehpBox"><small><b id="enName">Enemy</b><span id="ehpTxt">100</span></small><div class="bar"><i id="ehpBar"></i></div></div>
+</div>
+</div>
+<div id="cross"><b></b><b></b><b></b><b></b></div>
+<div id="hitm"><b></b><b></b><b></b><b></b></div>
+<div id="msg"></div>
+<div id="dmgs"></div>
+<div id="banner"></div>
+
+<svg id="gun" viewBox="0 0 420 260" aria-hidden="true">
+<defs>
+<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff3ff"/><stop offset=".5" stop-color="#18b7d6"/><stop offset="1" stop-color="#0a5f7a"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3c4a"/><stop offset="1" stop-color="#0d151c"/></linearGradient>
+<radialGradient id="mf"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="flash"><circle cx="26" cy="58" r="34" fill="url(#mf)"/><path d="M26 58 L-10 40 L18 52 L-6 70 Z" fill="#fff6c0"/></g>
+<rect x="30" y="50" width="110" height="14" rx="4" fill="url(#gd)"/>
+<rect x="40" y="46" width="40" height="22" rx="5" fill="url(#gm)"/>
+<path d="M130 40 L300 34 Q320 34 322 50 L326 92 L140 98 Q124 98 122 84 Z" fill="url(#gm)"/>
+<path d="M150 52 L300 46 L302 58 L152 64 Z" fill="#c9fbff" opacity=".55"/>
+<rect x="190" y="22" width="80" height="14" rx="5" fill="url(#gd)"/>
+<rect x="200" y="14" width="22" height="12" rx="3" fill="#0d151c"/>
+<path d="M180 96 L222 94 L236 180 Q238 196 222 198 L206 198 Z" fill="url(#gd)"/>
+<path d="M238 94 L272 92 L300 200 Q304 214 288 218 L268 220 Q256 220 254 206 Z" fill="url(#gm)"/>
+<path d="M318 44 L408 60 Q418 62 416 74 L406 150 Q404 160 392 158 L330 140 Z" fill="url(#gd)"/>
+<path d="M326 52 L404 66 L400 80 L328 70 Z" fill="#2ee6ff" opacity=".6"/>
+</svg>
+
+<div class="ctl" id="fireL">FIRE</div>
+<div class="ctl" id="reload">RELOAD</div>
+<div class="ctl" id="fire">FIRE</div>
+<button id="quit">Leave</button>
+</div>
+
+<!-- Start screen -->
+<section class="scr on" id="sMenu">
+<div class="card">
+<h1>AR <em>Duel</em></h1>
+<p class="sub">Point your camera at your friend and shoot. First to 3 eliminations wins.</p>
+<div class="warn" id="secWarn">The camera only works on an <b>https://</b> address. Host this file (for example on Netlify Drop) and open that link.</div>
+<input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
+<button class="big p" id="bCreate">Create room</button>
+<div class="row"><input id="joinCode" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em"><button class="big s" id="bJoin">Join</button></div>
+<button class="big s" id="bSolo">Practice alone</button>
+<p class="hint">Play in a big room with both phones on the same Wi-Fi. Never aim at strangers, and watch where you walk.</p>
+</div>
+</section>
+
+<!-- Loading / waiting -->
+<section class="scr glass" id="sWait">
+<div class="card">
+<p class="sub" id="waitTitle">Loading…</p>
+<div class="code" id="waitCode"></div>
+<p id="waitTxt" class="sub"></p>
+<button class="big s" id="bCancel">Cancel</button>
+</div>
+</section>
+
+<!-- End -->
+<section class="scr glass end" id="sEnd">
+<div class="card">
+<h1 id="endTitle">VICTORY</h1>
+<div class="final" id="endScore">3 : 1</div>
+<button class="big p" id="bAgain">Rematch</button>
+<button class="big s" id="bMenu">Main menu</button>
+</div>
+</section>
+
+<!-- Rotate hint -->
+<section class="scr glass" id="rot"><div class="card"><h1 style="font-size:34px">Turn your phone sideways</h1><p class="sub">The game plays in landscape.</p></div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PREFIX = 'ar-duel-lhy-';
+const WIN = 3, MAXHP = 100, MAG = 30, RATE = 115, RELOAD_MS = 1800;
+const BODY = 12, HEAD = 34;
+
+const S = {
+mode: 'menu', hp: MAXHP, ehp: MAXHP, ammo: MAG, me: 0, en: 0,
+alive: true, reloading: false, firing: false, lastShot: 0,
+dets: [], detAt: 0, model: null, stream: null,
+peer: null, conn: null, code: '', enemyName: 'Enemy', soloHits: 0
+};
+
+/* ---------- screens ---------- */
+const screens = ['sMenu', 'sWait', 'sEnd'];
+function show(id) { screens.forEach(s => $(s).classList.toggle('on', s === id)); $('hud').classList.toggle('on', !id); $('rot').classList.toggle('on', !id); }
+function wait(title, code, txt) { $('waitTitle').textContent = title; $('waitCode').textContent = code || ''; $('waitTxt').textContent = txt || ''; show('sWait'); }
+
+if (!window.isSecureContext) $('secWarn').style.display = 'block';
+try { $('name').value = localStorage.getItem('arduel-name') || ''; } catch (e) {}
+const myName = () => ($('name').value.trim() || 'Player').slice(0, 12);
+
+/* ---------- audio ---------- */
+let AC = null, noiseBuf = null;
+function audio() {
+if (AC) return;
+try {
+AC = new (window.AudioContext || window.webkitAudioContext)();
+noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.25, AC.sampleRate);
+const d = noiseBuf.getChannelData(0);
+for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+} catch (e) { AC = null; }
+}
+function sShot() {
+if (!AC) return;
+const t = AC.currentTime, src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+src.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(400, t + 0.15);
+g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+src.connect(f).connect(g).connect(AC.destination); src.start(t);
+}
+function tone(freq, dur, type, vol) {
+if (!AC) return;
+const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+o.type = type; o.frequency.setValueAtTime(freq, t);
+g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+}
+const sHit = head => { tone(head ? 1800 : 1250, 0.06, 'square', 0.12); };
+const sHurt = () => { tone(90, 0.25, 'sawtooth', 0.35); };
+const sClick = () => tone(400, 0.04, 'square', 0.08);
+
+/* ---------- camera + model ---------- */
+async function initCam() {
+if (S.stream) return;
+S.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+const v = $('cam'); v.srcObject = S.stream; await v.play().catch(() => {});
+await new Promise(r => v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }));
+}
+async function initModel() {
+if (S.model) return;
+S.model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+detectLoop();
+}
+async function prepare() {
+audio();
+wait('Starting camera…');
+await initCam();
+wait('Loading the AI that finds players…', '', 'First time takes a few seconds.');
+await initModel();
+}
+async function detectLoop() {
+const v = $('cam');
+while (true) {
+if (S.mode !== 'menu' && v.readyState >= 2) {
+try {
+const r = await S.model.detect(v, 6, 0.45);
+S.dets = r.filter(d => d.class === 'person').map(d => d.bbox);
+S.detAt = performance.now();
+} catch (e) {}
+}
+await new Promise(r => setTimeout(r, 70));
+}
+}
+
+/* ---------- video <-> screen mapping (object-fit: cover) ---------- */
+function mapping() {
+const v = $('cam'), W = innerWidth, H = innerHeight, vw = v.videoWidth || 1, vh = v.videoHeight || 1;
+const s = Math.max(W / vw, H / vh);
+return { s, ox: (W - vw * s) / 2, oy: (H - vh * s) / 2, W, H };
+}
+function target() {
+if (performance.now() - S.detAt > 600) return null;
+const m = mapping(), cx = (m.W / 2 - m.ox) / m.s, cy = (m.H / 2 - m.oy) / m.s;
+let best = null;
+for (const [x, y, w, h] of S.dets) {
+const pad = w * 0.08;
+if (cx >= x - pad && cx <= x + w + pad && cy >= y && cy <= y + h) {
+const head = cy < y + h * 0.2 && cx > x + w * 0.2 && cx < x + w * 0.8;
+if (!best || head) best = { head };
+}
+}
+return best;
+}
+
+/* ---------- drawing ---------- */
+const cv = $('fx'), ctx = cv.getContext('2d');
+function resize() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', resize); resize();
+function draw() {
+ctx.clearRect(0, 0, innerWidth, innerHeight);
+if (S.mode === 'play' && performance.now() - S.detAt < 600) {
+const m = mapping();
+ctx.lineWidth = 3; ctx.strokeStyle = '#ff3b4e'; ctx.fillStyle = '#ff3b4e'; ctx.font = '700 13px system-ui,sans-serif';
+for (const [x, y, w, h] of S.dets) {
+const X = x * m.s + m.ox, Y = y * m.s + m.oy, Wd = w * m.s, Ht = h * m.s, c = Math.min(Wd, Ht) * 0.18;
+ctx.beginPath();
+ctx.moveTo(X, Y + c); ctx.lineTo(X, Y); ctx.lineTo(X + c, Y);
+ctx.moveTo(X + Wd - c, Y); ctx.lineTo(X + Wd, Y); ctx.lineTo(X + Wd, Y + c);
+ctx.moveTo(X, Y + Ht - c); ctx.lineTo(X, Y + Ht); ctx.lineTo(X + c, Y + Ht);
+ctx.moveTo(X + Wd - c, Y + Ht); ctx.lineTo(X + Wd, Y + Ht); ctx.lineTo(X + Wd, Y + Ht - c);
+ctx.stroke();
+ctx.fillText(S.conn ? S.enemyName.toUpperCase() : 'TARGET', X + 4, Y - 6);
+}
+}
+$('cross').classList.toggle('lock', S.mode === 'play' && !!target());
+requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* ---------- HUD ---------- */
+function hud() {
+$('hpTxt').textContent = Math.max(0, S.hp); $('hpBar').style.width = Math.max(0, S.hp) + '%';
+$('ehpTxt').textContent = Math.max(0, S.ehp); $('ehpBar').style.width = Math.max(0, S.ehp) + '%';
+$('ammo').textContent = S.reloading ? '…' : S.ammo;
+$('score').textContent = S.conn ? `${S.me} : ${S.en}` : `Hits ${S.soloHits}`;
+$('enName').textContent = S.enemyName;
+$('myName').textContent = myName();
+$('ehpBox').style.display = S.conn ? '' : 'none';
+}
+let bannerT;
+function banner(txt, color, ms = 1400) {
+const b = $('banner'); b.textContent = txt; b.style.color = color || '#fff'; b.classList.add('on');
+clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), ms);
+}
+function msg(t) { $('msg').textContent = t || ''; }
+function dmgNum(n, head) {
+const e = document.createElement('div'); e.className = 'dmg' + (head ? ' h' : '');
+e.textContent = n; e.style.left = (innerWidth / 2 + 22 + Math.random() * 30) + 'px'; e.style.top = (innerHeight / 2 - 40 - Math.random() * 20) + 'px';
+$('dmgs').appendChild(e); setTimeout(() => e.remove(), 700);
+}
+
+/* ---------- shooting ---------- */
+function shoot() {
+if (!S.alive || S.reloading || S.mode !== 'play') return;
+if (S.ammo <= 0) { sClick(); reload(); return; }
+S.ammo--; S.lastShot = performance.now(); sShot();
+const g = $('gun'); g.classList.add('kick'); setTimeout(() => g.classList.remove('kick'), 60);
+const t = target();
+if (t) {
+const d = t.head ? HEAD : BODY;
+const hm = $('hitm'); hm.classList.toggle('head', t.head); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
+sHit(t.head); dmgNum(d, t.head);
+if (S.conn) send({ t: 'hit', d, h: t.head }); else S.soloHits++;
+}
+if (S.ammo === 0) reload();
+hud();
+}
+function reload() {
+if (S.reloading || S.ammo === MAG) return;
+S.reloading = true; $('gun').classList.add('reload'); hud();
+tone(300, 0.08, 'square', 0.08);
+setTimeout(() => { S.ammo = MAG; S.reloading = false; $('gun').classList.remove('reload'); tone(600, 0.06, 'square', 0.1); hud(); }, RELOAD_MS);
+}
+function loop() {
+if (S.firing && performance.now() - S.lastShot >= RATE) shoot();
+requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function holdBtn(el) {
+el.addEventListener('pointerdown', e => { e.preventDefault(); audio(); el.classList.add('down'); S.firing = true; shoot(); });
+const up = () => { el.classList.remove('down'); S.firing = false; };
+el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+}
+holdBtn($('fire')); holdBtn($('fireL'));
+$('reload').addEventListener('pointerdown', e => { e.preventDefault(); reload(); });
+
+/* ---------- taking damage ---------- */
+function flashHurt() {
+const h = $('hurt'); h.style.transition = 'none'; h.style.opacity = 1; void h.offsetWidth;
+h.style.transition = 'opacity .45s'; h.style.opacity = S.hp < 35 ? .45 : 0;
+}
+function takeHit(d, head) {
+if (!S.alive || S.mode !== 'play') return;
+S.hp = Math.max(0, S.hp - d); sHurt(); flashHurt();
+try { navigator.vibrate && navigator.vibrate(head ? 120 : 50); } catch (e) {}
+send({ t: 'hp', v: S.hp });
+if (S.hp <= 0) die();
+hud();
+}
+function die() {
+S.alive = false; S.en++; S.firing = false;
+send({ t: 'kill' });
+$('hurt').style.opacity = .8;
+hud();
+if (S.en >= WIN) { setTimeout(() => end(false), 900); return; }
+let n = 3; banner('ELIMINATED', '#ff3b4e', 3200); msg(`Respawning in ${n}…`);
+const iv = setInterval(() => {
+n--; if (n > 0) { msg(`Respawning in ${n}…`); return; }
+clearInterval(iv); respawn();
+}, 1000);
+}
+function respawn() {
+if (S.mode !== 'play') return;
+S.alive = true; S.hp = MAXHP; S.ammo = MAG; $('hurt').style.opacity = 0; msg('');
+send({ t: 'hp', v: S.hp }); banner('GO!', '#2ee6ff', 700); hud();
+}
+function gotKill() {
+S.me++; S.ehp = 0; hud();
+banner('+1 ELIMINATION', '#ffd84a', 1600); tone(880, 0.12, 'triangle', 0.2); setTimeout(() => tone(1320, 0.2, 'triangle', 0.2), 110);
+if (S.me >= WIN) setTimeout(() => end(true), 900);
+}
+function end(won) {
+S.mode = 'end'; S.firing = false;
+$('sEnd').classList.toggle('win', won); $('sEnd').classList.toggle('lose', !won);
+$('endTitle').textContent = won ? 'VICTORY' : 'DEFEAT';
+$('endScore').textContent = `${myName()} ${S.me} : ${S.en} ${S.enemyName}`;
+show('sEnd');
+}
+function resetMatch() {
+Object.assign(S, { hp: MAXHP, ehp: MAXHP, ammo: MAG, me: 0, en: 0, alive: true, reloading: false, firing: false, soloHits: 0 });
+$('hurt').style.opacity = 0; $('gun').classList.remove('reload'); msg('');
+}
+function startPlay() {
+resetMatch(); S.mode = 'play'; show(null); hud();
+$('roomTxt').textContent = S.conn ? `Room ${S.code} · first to ${WIN}` : 'Practice';
+banner(S.conn ? 'FIGHT!' : 'PRACTICE', '#2ee6ff', 1000);
+}
+
+/* ---------- networking (PeerJS) ---------- */
+function send(o) { try { S.conn && S.conn.open && S.conn.send(o); } catch (e) {} }
+function onData(o) {
+if (!o || typeof o !== 'object') return;
+if (o.t === 'hi') { S.enemyName = String(o.n || 'Enemy').slice(0, 12); hud(); }
+else if (o.t === 'start') startPlay();
+else if (o.t === 'hit') takeHit(+o.d || 0, !!o.h);
+else if (o.t === 'hp') { S.ehp = Math.max(0, +o.v || 0); hud(); }
+else if (o.t === 'kill') gotKill();
+else if (o.t === 'rematch') startPlay();
+}
+function setupConn(c, isHost) {
+S.conn = c;
+c.on('open', () => {
+send({ t: 'hi', n: myName() });
+if (isHost) { wait('Player joined!', '', 'Starting…'); setTimeout(() => { send({ t: 'start' }); startPlay(); }, 900); }
+else wait('Connected!', '', 'Waiting for the host…');
+});
+c.on('data', onData);
+c.on('close', lost);
+c.on('error', lost);
+}
+function lost() {
+if (S.mode === 'menu') return;
+S.conn = null; S.mode = 'menu';
+wait('Connection lost', '', 'The other player left or the network dropped.');
+}
+function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.random() * A.length | 0]; return s; }
+function closeNet() { try { S.conn && S.conn.close(); } catch (e) {} try { S.peer && S.peer.destroy(); } catch (e) {} S.conn = null; S.peer = null; }
+
+async function host() {
+saveName();
+try { await prepare(); } catch (e) { return fail(e); }
+S.mode = 'wait';
+const tryOpen = () => {
+S.code = newCode();
+S.peer = new Peer(PREFIX + S.code);
+S.peer.on('open', () => wait('Your room code', S.code, 'On the other phone, open this page, type the code and tap Join.'));
+S.peer.on('connection', c => { if (S.conn) { c.close(); return; } setupConn(c, true); });
+S.peer.on('error', e => { if (e.type === 'unavailable-id') { S.peer.destroy(); tryOpen(); } else netErr(e); });
+};
+tryOpen();
+}
+async function join() {
+const code = $('joinCode').value.trim().toUpperCase();
+if (code.length !== 4) { $('joinCode').focus(); return; }
+saveName();
+try { await prepare(); } catch (e) { return fail(e); }
+S.mode = 'wait'; S.code = code;
+wait('Joining room', code, 'Connecting…');
+S.peer = new Peer();
+S.peer.on('open', () => setupConn(S.peer.connect(PREFIX + code, { reliable: true }), false));
+S.peer.on('error', e => netErr(e));
+}
+async function solo() {
+saveName();
+try { await prepare(); } catch (e) { return fail(e); }
+closeNet(); startPlay();
+}
+function netErr(e) {
+const t = e && e.type === 'peer-unavailable' ? 'Room not found. Check the code.' : 'Network problem: ' + (e && (e.type || e.message) || 'unknown');
+wait('Could not connect', '', t);
+}
+function fail(e) {
+const n = e && e.name;
+const t = n === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in your browser settings and try again.'
+: !window.isSecureContext ? 'Open this page from an https:// link so the camera can work.'
+: 'Something went wrong: ' + (e && e.message || e);
+S.mode = 'menu'; wait('Can\'t start', '', t);
+}
+function saveName() { try { localStorage.setItem('arduel-name', myName()); } catch (e) {} }
+function toMenu() { S.mode = 'menu'; closeNet(); S.firing = false; show('sMenu'); }
+
+$('bCreate').addEventListener('click', host);
+$('bJoin').addEventListener('click', join);
+$('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+$('bSolo').addEventListener('click', solo);
+$('bCancel').addEventListener('click', toMenu);
+$('quit').addEventListener('click', toMenu);
+$('bMenu').addEventListener('click', toMenu);
+$('bAgain').addEventListener('click', () => { if (S.conn) { send({ t: 'rematch' }); startPlay(); } else startPlay(); });
+document.addEventListener('contextmenu', e => e.preventDefault());
+hud();
+}
+</script>
+</body>
+</html>
